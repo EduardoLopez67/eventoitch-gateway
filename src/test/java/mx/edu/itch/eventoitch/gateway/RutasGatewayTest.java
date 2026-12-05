@@ -26,7 +26,8 @@ import java.nio.charset.StandardCharsets;
 class RutasGatewayTest {
 
     private static final String[] SERVICIOS = {
-            "ms-autenticacion", "ms-usuarios", "ms-qr", "ms-clima", "ms-agenda", "inscripciones", "ms-eventos"};
+            "ms-autenticacion", "ms-usuarios", "ms-qr", "ms-clima", "ms-agenda", "inscripciones", "ms-eventos",
+            "ms-asistencia", "categorias"};
 
     private static final HttpServer BACKEND = iniciarBackend();
 
@@ -41,6 +42,8 @@ class RutasGatewayTest {
         for (String servicio : SERVICIOS) {
             registro.add("spring.cloud.discovery.client.simple.instances." + servicio + "[0].uri", () -> uri);
         }
+        // Constancias no esta en Eureka: su ruta usa la URL directa de la variable CONSTANCIAS_URI.
+        registro.add("CONSTANCIAS_URI", () -> uri);
     }
 
     @BeforeEach
@@ -62,7 +65,12 @@ class RutasGatewayTest {
             "/api/v1/agendas/7, /api/agenda/7",
             "/api/v1/agendas/buscar?eventoId=1, /api/agenda/buscar?eventoId=1",
             "/api/v1/inscripciones/2, /api/inscripciones/2",
-            "/api/v1/eventos, /api/evento"
+            "/api/v1/eventos, /api/evento",
+            "/api/v1/asistencias/estudiante/4, /api/asistencia/estudiante/4",
+            "/api/v1/asistencias, /api/asistencia",
+            "/api/v1/categorias?activas=true, /api/categorias?activas=true",
+            "/api/v1/categorias/3, /api/categorias/3",
+            "/api/v1/constancias/9/pdf, /api/constancias/9/pdf"
     })
     void enrutaAlServicioYReescribeLaRuta(String rutaPublica, String rutaEsperada) {
         cliente.get().uri(rutaPublica).exchange()
